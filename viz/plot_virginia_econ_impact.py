@@ -15,7 +15,6 @@ Usage:
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle
 
 from configs import setup_logger, setup_matplotlib
 from configs.virginia_config import VA_ECON_DIR, VA_FIGURES_DIR
@@ -25,6 +24,7 @@ logger = setup_logger(log_file="logs/plot_virginia_econ_impact.log")
 SCALE = 1.0
 LABEL = "Impact ($M/day)"
 SCENARIOS = ["100-year", "150-year", "200-year", "250-year"]
+BAR_LABEL_FONTSIZE = 7.5
 
 # same palette as plot_utils.ECON_PALETTES, inlined to avoid pulling in
 # plot_utils' cartopy dependency just for two color dicts
@@ -91,7 +91,22 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
         ax.barh(y, direct, left=baseline_gap, color=color_direct, alpha=0.8, height=0.8, zorder=3)
         ax.barh(y, multiplier, left=direct + baseline_gap, color=color_indirect, alpha=0.8, height=0.8, zorder=3)
 
-        ax.set_xlim(0, max_x)
+        total = mean.total_impact.abs() / SCALE
+        total_p95 = p95.total_impact.abs() / SCALE
+        bar_tip = direct + multiplier + baseline_gap
+
+        # whisker to p95, then the sector's total value past it -- same pattern as Figure 5
+        ax.errorbar(
+            bar_tip, y, xerr=[np.zeros(len(y)), (total_p95 - total).clip(lower=0)],
+            fmt="none", ecolor="0.3", elinewidth=0.8, capsize=2, zorder=4,
+        )
+        for yi, tot, p95i in zip(y, total, total_p95):
+            ax.text(
+                max(tot, p95i) + 0.02 * max_x, yi, f"{tot:.1f} (p95 {p95i:.1f})",
+                fontsize=BAR_LABEL_FONTSIZE, va="center", ha="left", zorder=5,
+            )
+
+        ax.set_xlim(0, max_x * 1.3)  # extra room on the right for the bar-end value labels
         ax.set_ylim(-0.5, len(sector_order) - 0.5)
         ax.grid(True, axis="x", linewidth=0.25, color="0.9", zorder=0)
         ax.spines["left"].set_color("0.3")
@@ -100,32 +115,10 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
-        direct_mean = direct.sum()
-        direct_low = p5.direct_shock.abs().sum() / SCALE
-        direct_high = p95.direct_shock.abs().sum() / SCALE
-        direct_err = (direct_high - direct_low) / 2
-
-        indirect_mean = multiplier.sum()
-        indirect_low = p5.multiplier_effect.abs().sum() / SCALE
-        indirect_high = p95.multiplier_effect.abs().sum() / SCALE
-        indirect_err = (indirect_high - indirect_low) / 2
-
-        total_mean = mean.total_impact.abs().sum() / SCALE
-        total_low = p5.total_impact.abs().sum() / SCALE
-        total_high = p95.total_impact.abs().sum() / SCALE
-        total_err = (total_high - total_low) / 2
-
-        sx, sy, dy = 0.35, 0.5, 0.07
-        ax.text(sx, sy, scen, transform=ax.transAxes, ha="left", va="top", fontsize=10, fontweight="bold")
-        ax.text(sx, sy - dy, f"Direct: ${direct_mean:.1f} ± {direct_err:.1f} M", transform=ax.transAxes, ha="left", va="top", fontsize=9)
-        ax.text(sx, sy - 2 * dy, f"Indirect: ${indirect_mean:.1f} ± {indirect_err:.1f} M", transform=ax.transAxes, ha="left", va="top", fontsize=9)
-        ax.text(sx, sy - 3 * dy, f"Total: ${total_mean:.1f} ± {total_err:.1f} M", transform=ax.transAxes, ha="left", va="top", fontsize=9)
-
-        ax.add_patch(Rectangle((sx, sy - 4.7 * dy), 0.04, 0.03, facecolor=color_direct, alpha=0.8, transform=ax.transAxes))
-        ax.text(sx + 0.05, sy - 4.7 * dy + 0.015, "Direct Impact", transform=ax.transAxes, ha="left", va="center", fontsize=10)
-
-        ax.add_patch(Rectangle((sx, sy - 5.7 * dy), 0.04, 0.03, facecolor=color_indirect, alpha=0.8, transform=ax.transAxes))
-        ax.text(sx + 0.05, sy - 5.7 * dy + 0.015, "Indirect Impact", transform=ax.transAxes, ha="left", va="center", fontsize=10)
+        ax.text(
+            0.97, 0.04, scen, transform=ax.transAxes, ha="right", va="bottom",
+            fontsize=10, fontweight="bold",
+        )
 
         ax.set_yticks(y)
         if col == 0:
@@ -141,6 +134,17 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
 
     fig.patch.set_facecolor("#F0F0F0")
     fig.suptitle(f"Virginia economic impact by sector — {palette['label']}", y=1.02, fontsize=12)
+
+    legend_handles = [
+        plt.Rectangle((0, 0), 1, 1, facecolor=color_direct, alpha=0.8),
+        plt.Rectangle((0, 0), 1, 1, facecolor=color_indirect, alpha=0.8),
+        plt.Line2D([0], [0], color="0.3", linewidth=0.8),
+    ]
+    fig.legend(
+        legend_handles, ["Direct", "Indirect", "p5-p95 range"],
+        loc="lower center", ncol=3, fontsize=9, frameon=False, bbox_to_anchor=(0.5, -0.02),
+    )
+
     plt.tight_layout()
     plt.subplots_adjust(hspace=0.05, wspace=0.05)
 

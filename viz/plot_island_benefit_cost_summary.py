@@ -41,16 +41,18 @@ SUBTITLE_FONTSIZE = 13
 AXIS_LABEL_FONTSIZE = 15
 TICK_LABEL_FONTSIZE = 14
 LEGEND_FONTSIZE = 13
+BAR_LABEL_FONTSIZE = 10
 
 SCENARIO_ORDER = [
     "50-year", "75-year", "100-year", "125-year", "150-year", "175-year",
     "200-year", "225-year", "250-year", "gannon-year", "halloween-year",
     "st_patricks-year",
 ]
+#  long names wrapped over 2 lines so they don't force a wide left margin
 SCENARIO_DISPLAY = {
-    "gannon-year": "Gannon (2024)",
-    "halloween-year": "Halloween (2003)",
-    "st_patricks-year": "St. Patrick's Day (2015)",
+    "gannon-year": "Gannon\n(2024)",
+    "halloween-year": "Halloween\n(2003)",
+    "st_patricks-year": "St. Patrick's Day\n(2015)",
 }
 
 
@@ -91,16 +93,29 @@ def main(island_ids=("a", "g", "o"), variant: str = "mid_365d"):
     y_base = np.arange(n_scenarios)
 
     cost_by_label = {}
+    all_values = []
     for j, label in enumerate(labels_present):
         sub = all_df[all_df["paper_label"] == label].set_index("scenario")
         y = y_base - 0.4 + bar_height * (j + 0.5)
         values = [sub.loc[s, "net_musd"] if s in sub.index else np.nan for s in present_scenarios]
-        ax.barh(
+        all_values.extend(v for v in values if np.isfinite(v))
+        bars = ax.barh(
             y, values, height=bar_height * 0.9, color=ISLAND_COLORS.get(label, "0.5"),
-            edgecolor="black", linewidth=1.0, label=f"Island {label}", zorder=3,
+            edgecolor="0.3", linewidth=0.3, label=f"Island {label}", zorder=3,
+        )
+        bar_labels = [f"{v:,.0f}" if np.isfinite(v) else "" for v in values]
+        ax.bar_label(
+            bars, labels=bar_labels, padding=3, fontsize=BAR_LABEL_FONTSIZE, zorder=4,
         )
         # cost is fixed per island across scenarios, so one value is enough
         cost_by_label[label] = sub["total_cost_musd"].iloc[0]
+
+    # wide asymmetric padding -- bar length is secondary to the end labels and
+    # the rough shape of the distribution, so give labels generous room on
+    # both sides rather than letting the longest bars crowd them
+    pos_max = max((v for v in all_values if v > 0), default=0)
+    neg_min = min((v for v in all_values if v < 0), default=0)
+    ax.set_xlim(neg_min * 1.6 if neg_min < 0 else -1, pos_max * 1.35 if pos_max > 0 else 1)
 
     ax.axvline(0, color="0.3", linewidth=0.8, zorder=2)
     ax.set_yticks(y_base)
