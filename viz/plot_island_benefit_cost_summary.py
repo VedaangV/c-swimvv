@@ -36,8 +36,6 @@ logger = setup_logger(log_file="logs/plot_island_benefit_cost_summary.log")
 # fixed per island identity, not re-cycled if an island is dropped from CLI args
 ISLAND_COLORS = {"A": "#3A6EA5", "B": "#2EC4B6", "C": "#7B2CBF"}
 
-TITLE_FONTSIZE = 20
-SUBTITLE_FONTSIZE = 13
 AXIS_LABEL_FONTSIZE = 15
 TICK_LABEL_FONTSIZE = 14
 LEGEND_FONTSIZE = 13
@@ -100,13 +98,15 @@ def main(island_ids=("a", "g", "o"), variant: str = "mid_365d"):
         y = y_base - 0.475 + bar_height * (j + 0.5)
         values = [sub.loc[s, "net_musd"] if s in sub.index else np.nan for s in present_scenarios]
         all_values.extend(v for v in values if np.isfinite(v))
+        # cost is fixed per island across scenarios, so one value is enough
+        cost = sub["total_cost_musd"].iloc[0]
+        cost_by_label[label] = cost
         ax.barh(
             y, values, height=bar_height * 0.98, color=ISLAND_COLORS.get(label, "0.5"),
-            edgecolor="0.15", linewidth=1.1, label=f"Island {label}", zorder=3,
+            edgecolor="0.15", linewidth=1.1,
+            label=f"Island {label} (cost ${_format_sig_figs(cost)}M)", zorder=3,
         )
         bar_rows.append((y, values))
-        # cost is fixed per island across scenarios, so one value is enough
-        cost_by_label[label] = sub["total_cost_musd"].iloc[0]
 
     # wide asymmetric padding -- bar length is secondary to the end labels and
     # the rough shape of the distribution, so give labels generous room on
@@ -140,19 +140,14 @@ def main(island_ids=("a", "g", "o"), variant: str = "mid_365d"):
         "Net benefit ($M, 365-day repair-duration variant)",
         fontsize=AXIS_LABEL_FONTSIZE, fontweight="bold",
     )
-    # suptitle + ax title (not one title with two lines) so the cost
-    # annotation doesn't overlap the main title
-    fig.suptitle("Island benefit–cost by scenario", fontsize=TITLE_FONTSIZE, fontweight="bold", y=0.995)
-    # "both switching events" = open + reclose around the storm window, not a single action
-    cost_line = "Cost per storm (both switching events):  " + "   ".join(
-        f"Island {l} - ${_format_sig_figs(cost_by_label[l])}M" for l in labels_present
+    ax.legend(
+        loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=n_islands,
+        fontsize=LEGEND_FONTSIZE, frameon=False,
     )
-    ax.set_title(cost_line, fontsize=SUBTITLE_FONTSIZE, color="black", pad=10)
-    ax.legend(loc="lower right", fontsize=LEGEND_FONTSIZE, framealpha=0.9)
     ax.grid(axis="x", color="0.85", linewidth=0.6, zorder=0)
     ax.set_axisbelow(True)
 
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.tight_layout()
     out_path = VA_FIGURES_DIR / "va_island_benefit_cost_summary.png"
     savefig_with_retry(fig, out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
