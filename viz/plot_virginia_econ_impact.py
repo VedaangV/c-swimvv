@@ -24,7 +24,7 @@ logger = setup_logger(log_file="logs/plot_virginia_econ_impact.log")
 SCALE = 1.0
 LABEL = "Impact ($M/day)"
 SCENARIOS = ["100-year", "150-year", "200-year", "250-year"]
-BAR_LABEL_FONTSIZE = 7.5
+BAR_LABEL_FONTSIZE = 8
 
 # same palette as plot_utils.ECON_PALETTES, inlined to avoid pulling in
 # plot_utils' cartopy dependency just for two color dicts
@@ -69,8 +69,14 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
     scenario_last_p95 = econ_results[
         (econ_results.scenario == scen_last) & (econ_results.confidence == "p95")
     ].set_index("sector")
-    max_x = scenario_last_p95.total_impact.abs().max() / SCALE * 1.1
-    baseline_gap = 0.02 * max_x
+    raw_max = scenario_last_p95.total_impact.abs().max() / SCALE
+    # round the axis up to a clean number, with just enough headroom past the
+    # longest bar for its end label -- avoids an arbitrary/wide empty margin
+    # when nothing in the data gets close to the next round number
+    NICE_CAPS = [20, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000]
+    needed = raw_max * 1.1
+    max_x = next((c for c in NICE_CAPS if c >= needed), needed)
+    baseline_gap = 0.015 * max_x
 
     fig, axes = plt.subplots(2, 2, figsize=(8, 8), sharex=True)
 
@@ -102,11 +108,11 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
         )
         for yi, tot, p95i in zip(y, total, total_p95):
             ax.text(
-                max(tot, p95i) + 0.06 * max_x, yi, f"{tot:.1f} (p95 {p95i:.1f})",
+                max(tot, p95i) + 0.025 * max_x, yi, f"{tot:.1f}",
                 fontsize=BAR_LABEL_FONTSIZE, va="center", ha="left", zorder=5,
             )
 
-        ax.set_xlim(0, max_x * 1.45)  # extra room on the right for the bar-end value labels
+        ax.set_xlim(0, max_x)
         ax.set_ylim(-0.5, len(sector_order) - 0.5)
         ax.grid(True, axis="x", linewidth=0.25, color="0.9", zorder=0)
         ax.spines["left"].set_color("0.3")
