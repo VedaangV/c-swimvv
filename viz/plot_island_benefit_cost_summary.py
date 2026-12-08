@@ -146,6 +146,8 @@ def main(island_ids=("a", "g", "o"), variant: str = "mid_365d"):
     )
     ax.grid(axis="x", color="0.85", linewidth=0.6, zorder=0)
     ax.set_axisbelow(True)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
 
     fig.tight_layout()
     out_path = VA_FIGURES_DIR / "va_island_benefit_cost_summary.png"
