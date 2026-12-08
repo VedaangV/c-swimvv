@@ -140,10 +140,6 @@ def main(island_ids=("a", "g", "o"), variant: str = "mid_365d"):
         "Net benefit ($M, 365-day repair-duration variant)",
         fontsize=AXIS_LABEL_FONTSIZE, fontweight="bold",
     )
-    ax.legend(
-        loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=n_islands,
-        fontsize=LEGEND_FONTSIZE, frameon=False,
-    )
     ax.grid(axis="x", color="0.85", linewidth=0.6, zorder=0)
     ax.set_axisbelow(True)
     ax.spines["top"].set_visible(False)
