@@ -24,7 +24,7 @@ logger = setup_logger(log_file="logs/plot_virginia_econ_impact.log")
 SCALE = 1.0
 LABEL = "Impact ($M/day)"
 SCENARIOS = ["100-year", "150-year", "200-year", "250-year"]
-BAR_LABEL_FONTSIZE = 8
+BAR_LABEL_FONTSIZE = 11
 
 # same palette as plot_utils.ECON_PALETTES, inlined to avoid pulling in
 # plot_utils' cartopy dependency just for two color dicts
@@ -129,21 +129,21 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
 
         ax.text(
             0.97, 0.04, scen, transform=ax.transAxes, ha="right", va="bottom",
-            fontsize=10, fontweight="bold",
+            fontsize=14, fontweight="bold",
         )
 
         ax.set_yticks(y)
         if col == 0:
-            ax.set_yticklabels(short_labels, fontsize=10)
+            ax.set_yticklabels(short_labels, fontsize=13)
         else:
             ax.set_yticklabels([])
         if row == 1:
-            ax.set_xlabel(LABEL, fontsize=11)
+            ax.set_xlabel(LABEL, fontsize=15)
         else:
             ax.tick_params(labelbottom=False)
-        ax.tick_params(labelsize=8)
+        ax.tick_params(labelsize=12)
 
-    fig.suptitle(f"Virginia economic impact by sector — {palette['label']}", y=1.02, fontsize=12)
+    fig.suptitle(f"Virginia economic impact by sector — {palette['label']}", y=1.02, fontsize=17)
 
     legend_handles = [
         plt.Rectangle((0, 0), 1, 1, facecolor=color_direct, alpha=0.8),
@@ -152,11 +152,11 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
     ]
     fig.legend(
         legend_handles, ["Direct", "Indirect", "p5-p95 range"],
-        loc="lower center", ncol=3, fontsize=9, frameon=False, bbox_to_anchor=(0.5, -0.02),
+        loc="lower center", ncol=3, fontsize=13, frameon=False, bbox_to_anchor=(0.5, -0.02),
     )
 
     plt.tight_layout()
-    plt.subplots_adjust(hspace=0.05, wspace=0.05)
+    plt.subplots_adjust(hspace=0.12, wspace=0.18)
 
     out_png = VA_FIGURES_DIR / f"va_econ_impact_{model_type}.png"
     out_pdf = VA_FIGURES_DIR / f"va_econ_impact_{model_type}.pdf"
