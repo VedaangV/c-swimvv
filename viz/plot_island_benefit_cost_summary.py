@@ -94,19 +94,17 @@ def main(island_ids=("a", "g", "o"), variant: str = "mid_365d"):
 
     cost_by_label = {}
     all_values = []
+    bar_rows = []  # (y positions, values) per island, labeled after xlim is final
     for j, label in enumerate(labels_present):
         sub = all_df[all_df["paper_label"] == label].set_index("scenario")
         y = y_base - 0.475 + bar_height * (j + 0.5)
         values = [sub.loc[s, "net_musd"] if s in sub.index else np.nan for s in present_scenarios]
         all_values.extend(v for v in values if np.isfinite(v))
-        bars = ax.barh(
+        ax.barh(
             y, values, height=bar_height * 0.98, color=ISLAND_COLORS.get(label, "0.5"),
             edgecolor="0.15", linewidth=1.1, label=f"Island {label}", zorder=3,
         )
-        bar_labels = [f"{v:,.0f}" if np.isfinite(v) else "" for v in values]
-        ax.bar_label(
-            bars, labels=bar_labels, padding=3, fontsize=BAR_LABEL_FONTSIZE, zorder=4,
-        )
+        bar_rows.append((y, values))
         # cost is fixed per island across scenarios, so one value is enough
         cost_by_label[label] = sub["total_cost_musd"].iloc[0]
 
@@ -116,6 +114,22 @@ def main(island_ids=("a", "g", "o"), variant: str = "mid_365d"):
     pos_max = max((v for v in all_values if v > 0), default=0)
     neg_min = min((v for v in all_values if v < 0), default=0)
     ax.set_xlim(neg_min * 1.6 if neg_min < 0 else -1, pos_max * 1.35 if pos_max > 0 else 1)
+
+    # manual labels (not ax.bar_label), added after xlim is final so the pad
+    # scales off the real axis range, and nudged down a touch -- otherwise
+    # the taller font sits high enough to clip into the bar above
+    xlim_span = ax.get_xlim()[1] - ax.get_xlim()[0]
+    pad = 0.01 * xlim_span
+    label_y_nudge = 0.09
+    for y, values in bar_rows:
+        for yi, v in zip(y, values):
+            if not np.isfinite(v):
+                continue
+            ha = "left" if v >= 0 else "right"
+            ax.text(
+                v + (pad if v >= 0 else -pad), yi + label_y_nudge, f"{v:,.0f}",
+                ha=ha, va="center", fontsize=BAR_LABEL_FONTSIZE, zorder=4,
+            )
 
     ax.axvline(0, color="0.3", linewidth=0.8, zorder=2)
     ax.set_yticks(y_base)
