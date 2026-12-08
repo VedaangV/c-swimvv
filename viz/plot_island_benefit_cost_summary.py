@@ -34,7 +34,7 @@ from viz.plot_utils import savefig_with_retry
 logger = setup_logger(log_file="logs/plot_island_benefit_cost_summary.log")
 
 # fixed per island identity, not re-cycled if an island is dropped from CLI args
-ISLAND_COLORS = {"A": "#E41A1C", "B": "#FF8C00", "C": "#FFD700"}
+ISLAND_COLORS = {"A": "#3A6EA5", "B": "#2EC4B6", "C": "#7B2CBF"}
 
 TITLE_FONTSIZE = 20
 SUBTITLE_FONTSIZE = 13
