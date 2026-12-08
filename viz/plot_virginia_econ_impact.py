@@ -78,7 +78,7 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
     max_x = next((c for c in NICE_CAPS if c >= needed), needed)
     baseline_gap = 0.015 * max_x
 
-    fig, axes = plt.subplots(2, 2, figsize=(8, 8), sharex=True)
+    fig, axes = plt.subplots(2, 2, figsize=(8.5, 11), sharex=True)
 
     for i, scen in enumerate(SCENARIOS):
         row, col = i // 2, i % 2
@@ -94,8 +94,14 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
 
         y = np.arange(len(sector_order))[::-1]
 
-        ax.barh(y, direct, left=baseline_gap, color=color_direct, alpha=0.8, height=0.8, zorder=3)
-        ax.barh(y, multiplier, left=direct + baseline_gap, color=color_indirect, alpha=0.8, height=0.8, zorder=3)
+        ax.barh(
+            y, direct, left=baseline_gap, color=color_direct, alpha=0.8, height=0.8,
+            edgecolor="0.2", linewidth=0.7, zorder=3,
+        )
+        ax.barh(
+            y, multiplier, left=direct + baseline_gap, color=color_indirect, alpha=0.8, height=0.8,
+            edgecolor="0.2", linewidth=0.7, zorder=3,
+        )
 
         total = mean.total_impact.abs() / SCALE
         total_p95 = p95.total_impact.abs() / SCALE
@@ -136,9 +142,7 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
         else:
             ax.tick_params(labelbottom=False)
         ax.tick_params(labelsize=8)
-        ax.set_facecolor("#F0F0F0")
 
-    fig.patch.set_facecolor("#F0F0F0")
     fig.suptitle(f"Virginia economic impact by sector — {palette['label']}", y=1.02, fontsize=12)
 
     legend_handles = [
