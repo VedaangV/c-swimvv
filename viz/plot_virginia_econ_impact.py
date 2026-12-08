@@ -31,7 +31,7 @@ BAR_LABEL_FONTSIZE = 7.5
 ECON_PALETTES = {
     "ghosh": {"direct": "darkred", "indirect": "lightcoral", "label": "Ghosh (supply-driven)"},
     "leontief_cons": {"direct": "#0072B2", "indirect": "#56B4E9", "label": "Leontief consumption"},
-    "leontief_cp": {"direct": "#E69F00", "indirect": "#FFCC80", "label": "Leontief consumption + production"},
+    "leontief_cp": {"direct": "#2E7D32", "indirect": "#A5D6A7", "label": "Leontief consumption + production"},
 }
 
 RESULT_FILES = {
@@ -102,11 +102,11 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
         )
         for yi, tot, p95i in zip(y, total, total_p95):
             ax.text(
-                max(tot, p95i) + 0.02 * max_x, yi, f"{tot:.1f} (p95 {p95i:.1f})",
+                max(tot, p95i) + 0.06 * max_x, yi, f"{tot:.1f} (p95 {p95i:.1f})",
                 fontsize=BAR_LABEL_FONTSIZE, va="center", ha="left", zorder=5,
             )
 
-        ax.set_xlim(0, max_x * 1.3)  # extra room on the right for the bar-end value labels
+        ax.set_xlim(0, max_x * 1.45)  # extra room on the right for the bar-end value labels
         ax.set_ylim(-0.5, len(sector_order) - 0.5)
         ax.grid(True, axis="x", linewidth=0.25, color="0.9", zorder=0)
         ax.spines["left"].set_color("0.3")
