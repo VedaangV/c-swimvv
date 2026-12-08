@@ -89,19 +89,19 @@ def main(island_ids=("a", "g", "o"), variant: str = "mid_365d"):
 
     fig, ax = plt.subplots(figsize=(11, 0.65 * n_scenarios + 1.8))
 
-    bar_height = 0.8 / n_islands
+    bar_height = 0.95 / n_islands
     y_base = np.arange(n_scenarios)
 
     cost_by_label = {}
     all_values = []
     for j, label in enumerate(labels_present):
         sub = all_df[all_df["paper_label"] == label].set_index("scenario")
-        y = y_base - 0.4 + bar_height * (j + 0.5)
+        y = y_base - 0.475 + bar_height * (j + 0.5)
         values = [sub.loc[s, "net_musd"] if s in sub.index else np.nan for s in present_scenarios]
         all_values.extend(v for v in values if np.isfinite(v))
         bars = ax.barh(
-            y, values, height=bar_height * 0.9, color=ISLAND_COLORS.get(label, "0.5"),
-            edgecolor="0.3", linewidth=0.3, label=f"Island {label}", zorder=3,
+            y, values, height=bar_height * 0.98, color=ISLAND_COLORS.get(label, "0.5"),
+            edgecolor="0.15", linewidth=1.1, label=f"Island {label}", zorder=3,
         )
         bar_labels = [f"{v:,.0f}" if np.isfinite(v) else "" for v in values]
         ax.bar_label(
