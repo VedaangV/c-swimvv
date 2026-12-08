@@ -152,7 +152,7 @@ def plot_econo_naics_va(econ_results: pd.DataFrame, model_type: str) -> None:
     ]
     fig.legend(
         legend_handles, ["Direct", "Indirect", "p5-p95 range"],
-        loc="lower center", ncol=3, fontsize=13, frameon=False, bbox_to_anchor=(0.5, -0.02),
+        loc="lower center", ncol=3, fontsize=13, frameon=False, bbox_to_anchor=(0.5, -0.08),
     )
 
     plt.tight_layout()
